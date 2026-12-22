@@ -1,1 +1,30 @@
-apply from: 'https://raw.githubusercontent.com/ldtteam/OperaPublicaCreator/ng7/gradle/mod.gradle'
+// Meadowmark trial build (ModDevGradle) instead of ldtteam's OperaPublicaCreator script.
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+    id 'net.neoforged.moddev' version '2.0.151'
+}
+
+group = 'com.ldtteam'
+version = '26.1.2-meadowmark'
+base.archivesName = 'blockui'
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+neoForge {
+    version = '26.1.2.130'
+    mods {
+        blockui { sourceSet sourceSets.main }
+    }
+}
+
+tasks.named('processResources', ProcessResources) {
+    def props = [version: project.version, fml_range: '[4,)', forge_range: '[26.1.2,)', minecraft_range: '[26.1.2, 27)']
+    inputs.properties props
+    filesMatching('META-INF/neoforge.mods.toml') { expand props }
+}
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+publishing {
+    publications { mavenJava(MavenPublication) { from components.java } }
+}
