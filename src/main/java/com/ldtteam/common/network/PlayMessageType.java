@@ -220,7 +220,8 @@ public record PlayMessageType<T extends AbstractUnsidedPlayMessage>(Type<T> id,
     {
         if (client != null && server != null)
         {
-            registry.playBidirectional(id, codec, this::onBidirectional);
+            // NeoForge 26.1 takes the clientbound handler separately; without it the client refuses to load
+            registry.playBidirectional(id, codec, this::onBidirectional, this::onBidirectional);
         }
         else if (client != null)
         {

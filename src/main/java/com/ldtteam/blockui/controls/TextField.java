@@ -333,7 +333,7 @@ public class TextField extends Pane
     @Override
     public void drawSelf(final BOGuiGraphics target, final double mx, final double my)
     {
-        final int color = isEnabled() ? textColor : textColorDisabled;
+        final int color = AbstractTextElement.opaque(isEnabled() ? textColor : textColorDisabled);
         final int drawWidth = getInternalWidth();
         final int drawX = x;
         final int drawY = y;

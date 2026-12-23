@@ -160,14 +160,18 @@ public class Image extends Pane
         // this is called by most of image classes -> parse our textures
         OutOfJarTexture.assertLoadedDefaultManagers(resLoc);
 
-        final TextureAtlas guiAtlas =
-            Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(BlockUI.NAMESPACE_TO_ATLAS_MAP.get(resLoc.getNamespace()));
-        final TextureAtlasSprite atlasSprite = guiAtlas.getSprite(resLoc);
-
-        // unless we sprited missing texture pass to sprite blit (intentional object equality)
-        if (atlasSprite != guiAtlas.missingSprite())
+        // only some namespaces own a GUI atlas; textures of other mods are drawn straight from their files
+        final Identifier atlasId = BlockUI.NAMESPACE_TO_ATLAS_MAP.get(resLoc.getNamespace());
+        if (atlasId != null)
         {
-            return resolveSprite(atlasSprite, atlasSprite.contents().getAdditionalMetadata(GuiMetadataSection.TYPE).orElse(GuiMetadataSection.DEFAULT).scaling());
+            final TextureAtlas guiAtlas = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(atlasId);
+            final TextureAtlasSprite atlasSprite = guiAtlas.getSprite(resLoc);
+
+            // unless we sprited missing texture pass to sprite blit (intentional object equality)
+            if (atlasSprite != guiAtlas.missingSprite())
+            {
+                return resolveSprite(atlasSprite, atlasSprite.contents().getAdditionalMetadata(GuiMetadataSection.TYPE).orElse(GuiMetadataSection.DEFAULT).scaling());
+            }
         }
 
         // if full blit do normal blit

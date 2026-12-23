@@ -275,7 +275,8 @@ public abstract class AbstractTextElement extends Pane
     {
         final Matrix3x2fStack ms = target.pose();
 
-        final int color = isEnabled() ? (wasCursorInPane ? textHoverColor : textColor) : textDisabledColor;
+        // 26.1 draws text with the alpha of its colour; callers still pass plain RGB (alpha 0 = invisible)
+        final int color = opaque(isEnabled() ? (wasCursorInPane ? textHoverColor : textColor) : textDisabledColor);
 
         int offsetX = textOffsetX;
         int offsetY = textOffsetY;
@@ -553,5 +554,14 @@ public abstract class AbstractTextElement extends Pane
         textWidth = width;
         textHeight = height;
         recalcTextRendering();
+    }
+
+    /**
+     * @param color ARGB or plain RGB colour
+     * @return the colour, made opaque when it has no alpha at all
+     */
+    public static int opaque(final int color)
+    {
+        return (color & 0xFF000000) == 0 ? color | 0xFF000000 : color;
     }
 }
