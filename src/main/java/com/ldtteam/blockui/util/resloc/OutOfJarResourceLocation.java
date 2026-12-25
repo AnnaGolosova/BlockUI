@@ -31,8 +31,17 @@ public class OutOfJarResourceLocation extends Identifier
     protected OutOfJarResourceLocation(final String namespace, final Path path, @Nullable final String pathString)
     {
         super(namespace,
-            pathString != null ? pathString : path.toString().toLowerCase().replace('\\', '/').replaceAll("[^a-z0-9/._-]", "_"));
+            pathString != null ? pathString : idPath(path));
         this.nioPath = path;
+    }
+
+    /**
+     * The path as an identifier path. 26.1 rejects empty segments, so the leading slash of a path inside a mod jar
+     * ("/blueprints/...") and doubled slashes are dropped.
+     */
+    private static String idPath(final Path path)
+    {
+        return path.toString().toLowerCase().replace('\\', '/').replaceAll("[^a-z0-9/._-]", "_").replaceAll("/{2,}", "/").replaceAll("^/+|/+$", "");
     }
 
     public static OutOfJarResourceLocation of(final String namespace, final Path path)
